@@ -1036,6 +1036,23 @@ function DashboardView({ transactions, driverTransactions }: { transactions: any
   );
 }
 
+const EmptyState = ({ message, onAdd, icon: Icon }: { message: string, onAdd: () => void, icon: any }) => (
+  <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
+    <div className="w-20 h-20 bg-white rounded-3xl shadow-xl shadow-slate-200/50 flex items-center justify-center mb-6 group transition-all hover:scale-110">
+      <Icon className="w-10 h-10 text-indigo-500 group-hover:text-indigo-600" />
+    </div>
+    <h3 className="text-xl font-black text-slate-900 mb-2">Aucune transaction trouvée</h3>
+    <p className="text-slate-500 max-w-sm mb-8">{message}</p>
+    <button 
+      onClick={onAdd}
+      className="flex items-center px-8 py-3 bg-indigo-600 text-white rounded-2xl text-sm font-bold hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all active:scale-95"
+    >
+      <Plus className="w-4 h-4 mr-2" />
+      Ajouter votre première transaction
+    </button>
+  </div>
+);
+
 const ClientTransactionsView = ({ transactions, onAdd, onEdit, onDelete, clients, drivers }: { transactions: any[], onAdd: () => void, onEdit: (tx: any) => void, onDelete: (tx: any) => void, clients: any[], drivers: any[] }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedClient, setSelectedClient] = useState('Tous les clients');
@@ -1158,103 +1175,111 @@ const ClientTransactionsView = ({ transactions, onAdd, onEdit, onDelete, clients
           ))}
         </div>
 
-        <div className="border border-slate-200 rounded-lg overflow-x-auto no-scrollbar">
-          <div className="min-w-[1000px]">
-            <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Chauffeur / Immat</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Bon N°</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Client</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Désignation</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Trajet</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Prix HT</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Total TTC</th>
-                <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {filteredTransactions.map((tx) => (
-                <tr key={tx.id} className="hover:bg-slate-50 transition-colors group">
-                  <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{tx.date}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-sm font-medium text-slate-900">{tx.chauffeur}</div>
-                    <div className="text-xs text-slate-500">{tx.immat}</div>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="px-2 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-md border border-indigo-100">
-                      {tx.bonNo}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-slate-900 whitespace-nowrap font-medium">{tx.client}</td>
-                  <td className="px-4 py-3 text-sm text-slate-600">{tx.designation}</td>
-                  <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{tx.trajet}</td>
-                  <td className="px-4 py-3 text-sm text-slate-900 text-right font-mono">{tx.prixHT.toLocaleString()} DH</td>
-                  <td className="px-4 py-3 text-sm font-bold text-indigo-600 text-right font-mono whitespace-nowrap">{tx.totalTTC.toLocaleString()} DH</td>
-                  <td className="px-4 py-3 text-center relative">
-                    <button 
-                      onClick={(e) => {
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setActiveMenu(activeMenu?.id === tx.id ? null : { id: tx.id, x: rect.right, y: rect.bottom });
-                      }}
-                      className="p-1 text-slate-400 hover:text-slate-600 transition-colors"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-
-                    {activeMenu?.id === tx.id && (
-                      <>
-                        <div 
-                          className="fixed inset-0 z-[90]" 
-                          onClick={() => setActiveMenu(null)}
-                        ></div>
-                        <div 
-                          style={{ 
-                            position: 'fixed', 
-                            top: activeMenu.y + 4, 
-                            left: activeMenu.x - 160,
-                            zIndex: 100 
-                          }}
-                          className="w-40 bg-white rounded-xl shadow-2xl border border-slate-100 py-2"
-                        >
-                          <button 
-                            onClick={() => {
-                              onEdit(tx);
-                              setActiveMenu(null);
-                            }}
-                            className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center transition-colors"
-                          >
-                            <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center mr-3">
-                              <Edit className="w-4 h-4 text-indigo-600" />
-                            </div>
-                            Modifier
-                          </button>
-                          <button 
-                            onClick={() => {
-                              onDelete(tx);
-                              setActiveMenu(null);
-                            }}
-                            className="w-full px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 flex items-center transition-colors"
-                          >
-                            <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center mr-3">
-                              <Trash2 className="w-4 h-4 text-rose-600" />
-                            </div>
-                            Supprimer
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </td>
+        {filteredTransactions.length === 0 ? (
+          <EmptyState 
+            message="Commencez par enregistrer vos transactions clients pour suivre votre chiffre d'affaires en temps réel."
+            onAdd={onAdd}
+            icon={FileText}
+          />
+        ) : (
+          <div className="border border-slate-200 rounded-lg overflow-x-auto no-scrollbar">
+            <div className="min-w-[1000px]">
+              <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Chauffeur / Immat</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Bon N°</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Client</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Désignation</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">Trajet</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Prix HT</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Total TTC</th>
+                  <th className="px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-center">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {filteredTransactions.map((tx) => (
+                  <tr key={tx.id} className="hover:bg-slate-50 transition-colors group">
+                    <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{tx.date}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="text-sm font-medium text-slate-900">{tx.chauffeur}</div>
+                      <div className="text-xs text-slate-500">{tx.immat}</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <span className="px-2 py-1 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-md border border-indigo-100">
+                        {tx.bonNo}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-slate-900 whitespace-nowrap font-medium">{tx.client}</td>
+                    <td className="px-4 py-3 text-sm text-slate-600">{tx.designation}</td>
+                    <td className="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{tx.trajet}</td>
+                    <td className="px-4 py-3 text-sm text-slate-900 text-right font-mono">{tx.prixHT.toLocaleString()} DH</td>
+                    <td className="px-4 py-3 text-sm font-bold text-indigo-600 text-right font-mono whitespace-nowrap">{tx.totalTTC.toLocaleString()} DH</td>
+                    <td className="px-4 py-3 text-center relative">
+                      <button 
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setActiveMenu(activeMenu?.id === tx.id ? null : { id: tx.id, x: rect.right, y: rect.bottom });
+                        }}
+                        className="p-1 text-slate-400 hover:text-slate-600 transition-colors"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+
+                      {activeMenu?.id === tx.id && (
+                        <>
+                          <div 
+                            className="fixed inset-0 z-[90]" 
+                            onClick={() => setActiveMenu(null)}
+                          ></div>
+                          <div 
+                            style={{ 
+                              position: 'fixed', 
+                              top: activeMenu.y + 4, 
+                              left: activeMenu.x - 160,
+                              zIndex: 100 
+                            }}
+                            className="w-40 bg-white rounded-xl shadow-2xl border border-slate-100 py-2"
+                          >
+                            <button 
+                              onClick={() => {
+                                onEdit(tx);
+                                setActiveMenu(null);
+                              }}
+                              className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center transition-colors"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center mr-3">
+                                <Edit className="w-4 h-4 text-indigo-600" />
+                              </div>
+                              Modifier
+                            </button>
+                            <button 
+                              onClick={() => {
+                                onDelete(tx);
+                                setActiveMenu(null);
+                              }}
+                              className="w-full px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 flex items-center transition-colors"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center mr-3">
+                                <Trash2 className="w-4 h-4 text-rose-600" />
+                              </div>
+                              Supprimer
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
-  </div>
-);
+  );
 };
 
 const TransactionModal = ({ onClose, onSave, clients, drivers, initialData }: { onClose: () => void, onSave: (tx: any) => void, clients: any[], drivers: any[], initialData?: any }) => {
@@ -1578,7 +1603,14 @@ const DriverTransactionsView = ({ transactions, onAdd, onEdit, onDelete, drivers
           ))}
         </div>
 
-        <div className="border border-slate-200 rounded-lg overflow-x-auto no-scrollbar">
+        {filteredTransactions.length === 0 ? (
+          <EmptyState 
+            message="Gérez les revenus et les frais de vos chauffeurs. Ajoutez votre première transaction pour commencer le suivi."
+            onAdd={onAdd}
+            icon={Truck}
+          />
+        ) : (
+          <div className="border border-slate-200 rounded-lg overflow-x-auto no-scrollbar">
           <div className="min-w-[1200px]">
             <table className="w-full text-left border-collapse">
             <thead>
@@ -1596,7 +1628,7 @@ const DriverTransactionsView = ({ transactions, onAdd, onEdit, onDelete, drivers
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
-              {filteredTransactions.length > 0 ? filteredTransactions.map((tx) => (
+              {filteredTransactions.map((tx) => (
                 <tr key={tx.id} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-3 text-sm text-slate-600">{tx.date}</td>
                   <td className="px-4 py-3 text-sm font-medium text-slate-900">{tx.chauffeur}</td>
@@ -1662,25 +1694,14 @@ const DriverTransactionsView = ({ transactions, onAdd, onEdit, onDelete, drivers
                     )}
                   </td>
                 </tr>
-              )) : (
-                <tr>
-                  <td colSpan={10} className="px-4 py-12 text-center">
-                    <div className="flex flex-col items-center opacity-20">
-                      <div className="w-16 h-4 bg-slate-200 rounded-full mb-2"></div>
-                      <div className="w-16 h-4 bg-slate-200 rounded-full mb-2"></div>
-                      <div className="w-16 h-4 bg-slate-200 rounded-full mb-2"></div>
-                      <div className="w-16 h-4 bg-slate-200 rounded-full mb-2"></div>
-                      <div className="w-16 h-4 bg-slate-200 rounded-full mb-2"></div>
-                    </div>
-                  </td>
-                </tr>
-              )}
+              ))}
             </tbody>
           </table>
         </div>
       </div>
-    </div>
+    )}
   </div>
+</div>
 );
 };
 
@@ -2243,89 +2264,97 @@ function DataView({ title, data, type, onAdd, onEdit, onDelete }: { title: strin
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {data.map((item) => (
-          <div key={item.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative">
-            <div className="flex justify-between items-start mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
-                {type === 'clients' ? <User className="w-7 h-7 text-slate-400 group-hover:text-indigo-600" /> : <Truck className="w-7 h-7 text-slate-400 group-hover:text-indigo-600" />}
-              </div>
-              <div className="relative">
-                <button 
-                  onClick={(e) => {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setActiveMenu(activeMenu?.id === item.id ? null : { id: item.id, x: rect.right, y: rect.bottom });
-                  }}
-                  className="p-2 text-slate-300 hover:text-slate-600 transition-colors"
-                >
-                  <MoreVertical className="w-5 h-5" />
-                </button>
+      {data.length === 0 ? (
+        <EmptyState 
+          message={`Commencez par ajouter votre premier ${type === 'clients' ? 'client' : 'chauffeur'} pour gérer votre base de données.`}
+          onAdd={onAdd}
+          icon={type === 'clients' ? User : Truck}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {data.map((item) => (
+            <div key={item.id} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative">
+              <div className="flex justify-between items-start mb-6">
+                <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-indigo-50 transition-colors">
+                  {type === 'clients' ? <User className="w-7 h-7 text-slate-400 group-hover:text-indigo-600" /> : <Truck className="w-7 h-7 text-slate-400 group-hover:text-indigo-600" />}
+                </div>
+                <div className="relative">
+                  <button 
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setActiveMenu(activeMenu?.id === item.id ? null : { id: item.id, x: rect.right, y: rect.bottom });
+                    }}
+                    className="p-2 text-slate-300 hover:text-slate-600 transition-colors"
+                  >
+                    <MoreVertical className="w-5 h-5" />
+                  </button>
 
-                {activeMenu?.id === item.id && (
-                  <>
-                    <div 
-                      className="fixed inset-0 z-[90]" 
-                      onClick={() => setActiveMenu(null)}
-                    ></div>
-                    <div 
-                      style={{ 
-                        position: 'fixed', 
-                        top: activeMenu.y + 8, 
-                        left: activeMenu.x - 144,
-                        zIndex: 100 
-                      }}
-                      className="w-36 bg-white rounded-xl shadow-2xl border border-slate-100 py-1 overflow-hidden"
-                    >
-                      <button 
-                        onClick={() => {
-                          onEdit(item);
-                          setActiveMenu(null);
+                  {activeMenu?.id === item.id && (
+                    <>
+                      <div 
+                        className="fixed inset-0 z-[90]" 
+                        onClick={() => setActiveMenu(null)}
+                      ></div>
+                      <div 
+                        style={{ 
+                          position: 'fixed', 
+                          top: activeMenu.y + 8, 
+                          left: activeMenu.x - 144,
+                          zIndex: 100 
                         }}
-                        className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center transition-colors"
+                        className="w-36 bg-white rounded-xl shadow-2xl border border-slate-100 py-1 overflow-hidden"
                       >
-                        <Edit className="w-4 h-4 mr-2 text-indigo-500" />
-                        Modifier
-                      </button>
-                      <button 
-                        onClick={() => {
-                          onDelete(item);
-                          setActiveMenu(null);
-                        }}
-                        className="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4 mr-2 text-rose-500" />
-                        Supprimer
-                      </button>
-                    </div>
-                  </>
-                )}
+                        <button 
+                          onClick={() => {
+                            onEdit(item);
+                            setActiveMenu(null);
+                          }}
+                          className="w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center transition-colors"
+                        >
+                          <Edit className="w-4 h-4 mr-2 text-indigo-500" />
+                          Modifier
+                        </button>
+                        <button 
+                          onClick={() => {
+                            onDelete(item);
+                            setActiveMenu(null);
+                          }}
+                          className="w-full px-4 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 flex items-center transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2 text-rose-500" />
+                          Supprimer
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+              <h4 className="text-lg font-bold text-slate-900">{item.name}</h4>
+              <p className="text-sm text-slate-500 mt-1">
+                {type === 'clients' ? item.contact : `Permis: ${item.license}`}
+              </p>
+              <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    {type === 'clients' ? 'Chiffre d\'affaires' : 'Véhicule'}
+                  </span>
+                  <span className="text-sm font-bold text-slate-900 mt-1">
+                    {type === 'clients' ? item.revenue : item.vehicle}
+                  </span>
+                </div>
+                <span className={cn(
+                  "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest",
+                  item.status === 'Actif' || item.status === 'En route' || item.status === 'Disponible' 
+                    ? "bg-emerald-50 text-emerald-600" 
+                    : "bg-slate-100 text-slate-500"
+                )}>
+                  {item.status}
+                </span>
               </div>
             </div>
-            <h4 className="text-lg font-bold text-slate-900">{item.name}</h4>
-            <p className="text-sm text-slate-500 mt-1">
-              {type === 'clients' ? item.contact : `Permis: ${item.license}`}
-            </p>
-            <div className="mt-6 pt-6 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                  {type === 'clients' ? 'Chiffre d\'affaires' : 'Véhicule'}
-                </span>
-                <span className="text-sm font-bold text-slate-900 mt-1">
-                  {type === 'clients' ? item.revenue : item.vehicle}
-                </span>
-              </div>
-              <span className={cn(
-                "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest",
-                item.status === 'Actif' || item.status === 'En route' || item.status === 'Disponible' 
-                  ? "bg-emerald-50 text-emerald-600" 
-                  : "bg-slate-100 text-slate-500"
-              )}>
-                {item.status}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

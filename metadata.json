@@ -1,0 +1,5 @@
+{
+  "name": "TransportPro Manager",
+  "description": "Système de gestion de transport SaaS avec tableau de bord analytique, suivi des clients et des chauffeurs.",
+  "requestFramePermissions": []
+}
